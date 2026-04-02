@@ -1,0 +1,22 @@
+{
+  "name": "napcat-plugin-welcome",
+  "plugin": "入群欢迎",
+  "version": "1.0.0",
+  "main": "index.mjs",
+  "type": "module",
+  "description": "新成员入群自动发送欢迎消息的 NapCat 插件",
+  "author": "BK",
+  "napcat": {
+    "tags": ["群管", "欢迎"],
+    "minVersion": "4.14.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "napcat-types": "latest"
+  },
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  }
+}
