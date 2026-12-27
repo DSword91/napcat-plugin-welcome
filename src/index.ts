@@ -1,4 +1,6 @@
 import type { PluginModule, OB11PostSendMsg, OB11EmitEventContent } from "napcat-types";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
+import { dirname } from "path";
 
 // ============ 配置 ============
 interface WelcomeConfig {
@@ -15,9 +17,27 @@ const DEFAULT_CONFIG: WelcomeConfig = {
 };
 
 let config: WelcomeConfig = { ...DEFAULT_CONFIG };
+let _configPath = "";
+
+function saveConfig() {
+  if (!_configPath) return;
+  try {
+    const dir = dirname(_configPath);
+    if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+    writeFileSync(_configPath, JSON.stringify(config, null, 2), "utf-8");
+  } catch { /* ignore */ }
+}
 
 // ============ 生命周期 ============
 export const plugin_init: PluginModule["plugin_init"] = async (ctx) => {
+  _configPath = ctx.configPath || "";
+  if (_configPath && existsSync(_configPath)) {
+    try {
+      const saved = JSON.parse(readFileSync(_configPath, "utf-8"));
+      config = { ...DEFAULT_CONFIG, ...saved };
+      ctx.logger.log(`[欢迎] 已从 ${_configPath} 恢复配置`);
+    } catch { /* ignore */ }
+  }
   ctx.logger.log("[欢迎] 插件已初始化");
 };
 
@@ -104,6 +124,7 @@ export const plugin_get_config = () => config;
 
 export const plugin_set_config = (_ctx: any, newConfig: any) => {
   config = { ...DEFAULT_CONFIG, ...newConfig };
+  saveConfig();
 };
 
 export const plugin_on_config_change = (
@@ -114,5 +135,6 @@ export const plugin_on_config_change = (
 ) => {
   if (key in config) {
     (config as any)[key] = value;
+    saveConfig();
   }
 };
